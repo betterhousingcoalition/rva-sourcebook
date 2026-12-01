@@ -6,7 +6,17 @@ Append-only. Newest entry first.
 
 ---
 
-## 2026-11-24 (latest) — Chesterfield fact sheet: two pages, larger type
+## 2026-11-30 (latest) — Chesterfield talking-points sheet (plain-language, one page)
+
+**What changed:** New `chesterfield-talking-points.qmd` (HTML + one-page Typst PDF), a simplified companion to the fact sheet for people new to affordable housing, to help them build their own remarks to the Board of Supervisors. No charts: three orange stat tiles, then four takeaway H2s with 2-3 plain-language bullets each (pay vs. rent, cost burden, income/AMI, seniors and small households), a "Your story" prompt box (four questions for building remarks), a "where these numbers come from" box, and a contact line. An eviction section and tile were drafted, then removed at the user's request as not relevant here. All numbers are computed inline from existing `.rds` files (no new data script); `stopifnot()` guards the claims. Reuses BHC styling and the `h2()`/tile helpers from the one-pager (copied, not shared).
+
+**Data notes:** A raw PDF page-count regex misreads this PDF as 2 pages; the rendered page is 1.
+
+**Left open:** No ask or position (needs BHC's). Not added to the navbar. Pay figures inherit the one-pager's open items (FY27 pay adoption, deputy sheriff posting date). Not visually checked in HTML.
+
+---
+
+## 2026-11-24 — Chesterfield fact sheet: two pages, larger type
 
 **What changed:** The PDF is now two pages (9pt body, 0.45in margins, larger chart text, taller charts). Page 1: header, tiles, pay chart, renter row. Page 2: cost burden row, household-size row, reading note, sources. Tile numbers sit closer to their labels. The owner 8% severe-burden label was dropped from the stacked bar to avoid overlap. The file is still named `chesterfield-onepager`.
 

@@ -147,6 +147,8 @@ Why: the question is whether renters can move to ownership, so home values and r
 - [ ] Source or replace the unsourced insurance (0.35%) and PMI (0.7%) assumptions in `r/chesterfield_afford.R`.
 - [ ] Confirm BHC has cleared its logo on the public PDF; decide whether the page needs an "ask" line (needs BHC's position).
 - [ ] The public safety pay-plan step table was not found; add mid-career pay if it is published.
+- [x] 2026-11-30: `chesterfield-talking-points.qmd` — plain-language one-page talking points for the Board of Supervisors (no charts; tiles + bullets). Renders to HTML and a one-page PDF.
+- [ ] Talking points: review wording with BHC, decide whether to add an "ask" and a navbar link, and check the HTML in a browser.
 - [ ] **User: full `quarto render`** — the navbar changed on every page, and `docs/` for the other pages is stale.
 
 ## Future — not in scope right now

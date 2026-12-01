@@ -1,0 +1,279 @@
+---
+brand: false
+execute:
+  freeze: false
+format:
+  html:
+    title: "Housing in Chesterfield: talking points for the Board of Supervisors"
+    toc: false
+  typst:
+    papersize: us-letter
+    margin:
+      x: 0.6in
+      y: 0.35in
+    fontsize: 8.8pt
+    mainfont: Lato
+    font-paths: ["fonts"]
+    toc: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("_common.R")
+
+g <- rva_guide
+html <- knitr::is_html_output()
+
+# Pages read_rds() only.
+op <- read_rds("data/chesterfield_onepager.rds") # r/chesterfield_afford.R
+afford <- op$afford
+ctx <- op$ctx
+cc <- read_rds("data/chesterfield_context.rds") # r/chesterfield_context.R
+bur <- read_rds("data/acs_burden.rds") |> filter(geoid == "51041", year == 2024)
+ten <- read_rds("data/acs_market.rds")$tenure |> filter(geoid == "51041", tenure != "Total")
+pums <- read_rds("data/pums_profiles.rds")
+
+usd <- scales::label_dollar(accuracy = 1)
+usd0 <- \(x) usd(round(x))
+pct <- scales::label_percent(accuracy = 1)
+num <- scales::label_comma()
+# Round a count to a plain number for speech: 16,034 -> "about 16,000"
+about <- \(x, to = 100) paste0("about ", num(round(x / to) * to))
+
+## ---- Pay vs rent ----
+cur <- afford |>
+  arrange(role, factor(status, c("current", "stale", "proposed"))) |>
+  slice(1, .by = role)
+police <- cur |> filter(role == "Police officer")
+teacher <- cur |> filter(role == "Teacher")
+bus <- cur |> filter(role == "School bus driver")
+all_short <- all(cur$rent_gap < 0)
+
+## ---- Cost burden ----
+bt <- bur |>
+  filter(burden != "Not computed") |>
+  mutate(share = estimate / sum(estimate), .by = tenure)
+burdened <- \(ten) bt |> filter(tenure == ten, burden != "Not cost-burdened")
+renter_b <- burdened("Renter") |> pull(share) |> sum()
+owner_b <- burdened("Owner") |> pull(share) |> sum()
+renter_n <- burdened("Renter") |> pull(estimate) |> sum()
+renter_severe <- bt |> filter(tenure == "Renter", burden == "Severely cost-burdened") |> pull(estimate)
+
+## ---- Renters over time ----
+renters <- ten |> filter(tenure == "Renter") |> select(year, n = estimate)
+rn <- \(y) renters$n[renters$year == y]
+
+## ---- Income ----
+le80 <- pums$le80 |>
+  filter(geo == "Chesterfield County", unit == "Households", tenure == "All households") |> pull(est)
+le80_renter <- pums$le80 |>
+  filter(geo == "Chesterfield County", unit == "Households", tenure == "Renter") |> pull(est)
+
+## ---- Seniors and household size ----
+sr_hh <- cc$hh_age |> summarise(n = sum(estimate), .by = c(year, age)) |> filter(age == "65 and over")
+sr14 <- sr_hh$n[sr_hh$year == 2014]
+sr24 <- sr_hh$n[sr_hh$year == 2024]
+sr_burden <- cc$burden_age |>
+  summarise(share = sum(estimate[burdened]) / sum(estimate), .by = c(tenure, age))
+sr_renter <- sr_burden |> filter(tenure == "Renter", age == "65 and over") |> pull(share)
+size24 <- cc$hh_size |> filter(year == 2024) |>
+  summarise(n = sum(estimate), .by = size) |> mutate(share = n / sum(n))
+bed24 <- cc$bedrooms |> filter(year == 2024) |>
+  summarise(n = sum(estimate), .by = bedrooms) |> mutate(share = n / sum(n))
+small_hh <- sum(size24$share[size24$size != "3+ people"])
+small_homes <- sum(bed24$share[bed24$bedrooms != "3+ bedrooms"])
+
+# Claims the tiles and bullets make; stop the render if the data stops supporting them.
+stopifnot(
+  "claim: every role is short of the median rent" = all_short,
+  "claim: renters more burdened than owners" = renter_b > owner_b,
+  "claim: about one in three households is at or below 80% AMI" = between(le80, 0.30, 0.37),
+  "claim: about half of renters are burdened" = between(renter_b, 0.45, 0.58),
+  "claim: seniors grew" = sr24 > sr14,
+  "claim: small households outnumber small homes" = small_hh > small_homes + 0.2,
+  "claim: renter households grew" = rn(2024) > rn(2014)
+)
+
+## ---- Output helpers: one markup for HTML, another for Typst ----
+typ_esc <- \(x) gsub("([\\\\$#*_@<>`~\\[\\]])", "\\\\\\1", x, perl = TRUE)
+raw_typst <- \(x) cat("```{=typst}\n", x, "\n```\n", sep = "")
+
+tile_values <- c(num(round(renter_n, -2)), usd0(ctx$median_rent), "1 in 3")
+tile_labels <- c(
+  "renter households spend 30%+ of income on housing",
+  "median monthly rent, more than any starting public-service pay affords",
+  "households earn 80% of area median income or less"
+)
+
+h2 <- function(title) {
+  if (html) {
+    cat("\n## ", title, "\n\n", sep = "")
+  } else {
+    raw_typst(paste0(
+      "#block(above: 6pt, below: 0pt, breakable: false)[#text(size: 11pt, weight: 900, fill: rgb(\"#00617F\"))[",
+      typ_esc(title), "]#v(-3pt)#line(length: 100%, stroke: 1.4pt + rgb(\"#E86C1F\"))]\n"
+    ))
+  }
+}
+```
+
+```{r}
+#| output: asis
+#| echo: false
+
+if (html) {
+  cat('<style>
+.bhc-kicker{color:#E86C1F;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}
+.bhc-tag{color:#00617F;font-style:italic;font-weight:700}
+.bhc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1.2rem 0 1.5rem}
+.bhc-tile{background:#E86C1F;color:#fff;padding:.7rem .85rem;border-radius:2px}
+.bhc-num{font-weight:900;font-size:2.2rem;line-height:1;color:#fff;margin-bottom:.1rem}
+.bhc-lab{font-size:.85rem;font-weight:700;line-height:1.25}
+h2{margin-top:2rem}
+</style>\n')
+  cat('<p class="bhc-kicker">Chesterfield County, Virginia &middot; Talking points on housing</p>\n')
+  cat('<p class="bhc-tag">Better Homes. Better Communities. Better Lives.</p>\n\n')
+  cat('[Download the one-page PDF](chesterfield-talking-points.pdf){.btn .btn-outline-secondary .btn-sm}\n\n')
+  cat('<p><strong>How to use this sheet:</strong> pick the two or three facts that matter most to you, add your own story, and say it in your own words. Each bullet is a fact you can quote.</p>\n')
+  tiles <- paste0('<div class="bhc-tile"><div class="bhc-num">', tile_values,
+                  '</div><div class="bhc-lab">', tile_labels, '</div></div>', collapse = "")
+  cat('<div class="bhc-tiles">', tiles, '</div>\n', sep = "")
+} else {
+  tiles <- paste0(
+    "block(width: 100%, height: 52pt, fill: rgb(\"#E86C1F\"), inset: (x: 7pt, y: 6pt))[#set block(spacing: 0pt);",
+    "#text(size: 24pt, weight: 900, fill: white, top-edge: \"cap-height\", bottom-edge: \"baseline\")[", typ_esc(tile_values), "]",
+    "#v(5pt)#text(size: 7.5pt, weight: 700, fill: white)[", typ_esc(tile_labels), "]]",
+    collapse = ",\n  "
+  )
+  raw_typst(paste0(
+    "#set par(leading: 0.5em, justify: false)
+#set block(spacing: 0.6em)
+#set list(spacing: 0.3em, tight: false)
+#grid(columns: (auto, 1fr), column-gutter: 8pt,
+  image(\"img/bhc-logo-horiz-color.png\", width: 1.5in),
+  align(right + horizon)[#text(size: 8.5pt, style: \"italic\", weight: 700, fill: rgb(\"#00617F\"))[Better Homes. Better Communities. Better Lives.]]
+)
+#v(2pt)
+#line(length: 100%, stroke: 2.5pt + rgb(\"#E86C1F\"))
+#v(2pt)
+#text(size: 7.5pt, weight: 900, fill: rgb(\"#E86C1F\"), tracking: 0.8pt)[CHESTERFIELD COUNTY, VIRGINIA  ·  TALKING POINTS ON HOUSING]
+#v(-3pt)
+#text(size: 17pt, weight: 900)[Housing in Chesterfield: facts you can use with the Board of Supervisors]
+#v(1pt)
+#text(size: 9pt)[#strong[How to use this sheet:] pick the two or three facts that matter most to you, add your own story, and say it in your own words. Each bullet is a fact you can quote.]
+#v(3pt)
+#grid(columns: (1fr, 1fr, 1fr), column-gutter: 7pt,
+  ", tiles, "
+)
+"))
+}
+```
+
+```{r}
+#| output: asis
+#| echo: false
+h2("People who serve Chesterfield cannot afford to rent here")
+```
+
+- The median rent in Chesterfield is `{r} usd0(ctx$median_rent)` a month. A household needs about `{r} usd0(ctx$income_for_rent)` a year to afford that without spending more than 30% of its income on rent.
+- A starting police officer or firefighter earns `{r} usd0(police$annual_pay)`. A starting teacher earns `{r} usd0(teacher$annual_pay)`. A school bus driver earns `{r} usd0(bus$annual_pay)`. All of them fall short of that rent.
+- The median home is worth `{r} usd0(ctx$median_value)`. A single starting salary buys a home of roughly `{r} usd0(round(police$max_price, -3))` at most, about half the median.
+
+```{r}
+#| output: asis
+#| echo: false
+h2("Many Chesterfield families pay more for housing than they can afford")
+```
+
+- Housing is called "affordable" when it takes 30% or less of a household's income. About `{r} pct(renter_b)` of Chesterfield renters and `{r} pct(owner_b)` of owners spend more than that.
+- `{r} num(round(renter_severe, -2))` renter households spend **more than half** of their income on housing. That leaves little for food, child care, transportation and emergencies.
+- Chesterfield added `{r} num(rn(2024) - rn(2014))` renter households between 2014 and 2024, from `{r} num(rn(2014))` to `{r} num(rn(2024))`.
+
+```{r}
+#| output: asis
+#| echo: false
+h2("A large share of households earn modest incomes")
+```
+
+- About one in three Chesterfield households (`{r} pct(le80)`) earns 80% of the area median income or less. Among renters it is `{r} pct(le80_renter)`, or more than half.
+- "Area median income" (AMI) is the middle household income for the Richmond region, set each year by the federal government. For one person in 2026, 80% of AMI is `{r} usd0(ctx$ami80_1p)`.
+
+```{r}
+#| output: asis
+#| echo: false
+h2("Seniors and small households need different kinds of homes")
+```
+
+- The number of households headed by someone 65 or older grew from `{r} num(sr14)` to `{r} num(sr24)` between 2014 and 2024.
+- `{r} pct(sr_renter)` of senior renters spend 30% or more of their income on housing. Many live on fixed incomes that do not rise with rent.
+- `{r} pct(small_hh)` of households have one or two people, but only `{r} pct(small_homes)` of homes have two or fewer bedrooms. Smaller, easier-to-maintain homes are in short supply.
+
+```{r}
+#| output: asis
+#| echo: false
+
+prompts <- c(
+  "Who are you? Name where you live or work in Chesterfield, and how long.",
+  "What have you seen? A neighbor, coworker, family member or your own household feeling the cost of housing.",
+  "Which fact above backs it up? Pick one number and say it plainly.",
+  "What do you want the Board to do? One clear request, in your own words."
+)
+if (html) {
+  cat('::: {.callout-tip}\n## Your story: four questions to build your remarks\n\n',
+      paste0(seq_along(prompts), '. ', prompts, collapse = "\n"), '\n\n',
+      'A 2-3 minute statement: one personal example, one number, one request.\n:::\n\n', sep = "")
+} else {
+  items <- paste0("[#text(weight: 900, fill: rgb(\"#E86C1F\"))[", seq_along(prompts), "]], [", typ_esc(prompts), "]", collapse = ",\n  ")
+  raw_typst(paste0(
+    "#v(6pt)#block(width: 100%, stroke: 1.2pt + rgb(\"#00617F\"), inset: 8pt, breakable: false)[#set text(size: 9pt)\n",
+    "#text(weight: 900, fill: rgb(\"#00617F\"))[YOUR STORY: FOUR QUESTIONS TO BUILD YOUR REMARKS]  #h(4pt) #text(style: \"italic\")[Aim for 2-3 minutes: one example, one number, one request.]\n",
+    "#v(5pt)#grid(columns: (14pt, 1fr), row-gutter: 8pt,\n  ", items, "\n)]\n"
+  ))
+}
+```
+
+```{r}
+#| output: asis
+#| echo: false
+
+notes <- paste0(
+  "Cost-burdened means 30% or more of income goes to housing. Starting pay is for one earner; hourly pay is annualized at 2,080 hours. ",
+  "Home price assumes a ", scales::percent(ctx$assumptions$rate, accuracy = 0.01), " 30-year mortgage and 5% down. ",
+  "Teacher and bus driver pay is the FY26 scale. Median rent and home value, cost burden, seniors and household size are 2020-2024 ACS 5-year estimates; income shares are from 2020-2024 ACS microdata."
+)
+if (html) {
+  cat('::: {.callout-note}\n## Where these numbers come from\n', notes, '\n:::\n\n', sep = "")
+  cat(chesterfield_pay_cap(), "\n")
+} else {
+  raw_typst(paste0(
+    "#v(3pt)\n#block(width: 100%, fill: rgb(\"#FEF3CF\"), inset: 5pt)[#set text(size: 6.5pt)\n#strong[Where these numbers come from.] ", typ_esc(notes), "]\n"
+  ))
+}
+```
+
+```{r}
+#| output: asis
+#| echo: false
+
+contact <- list(
+  name = "Eric Mai",
+  title = "Vice President of Government Relations",
+  org = "Better Housing Coalition",
+  email = "e.mai@betterhousingcoalition.org"
+)
+if (html) {
+  cat('<div style="border-top:3px solid #E86C1F;margin-top:1.5rem;padding-top:.6rem;font-size:.9rem">',
+      '<strong style="color:#00617F">Questions about these numbers?</strong><br>',
+      '<strong>', contact$name, '</strong>, ', contact$title, ', ', contact$org, '<br>',
+      '<a href="mailto:', contact$email, '">', contact$email, '</a></div>\n', sep = "")
+} else {
+  raw_typst(paste0(
+    "#v(3pt)#line(length: 100%, stroke: 1.4pt + rgb(\"#E86C1F\"))#v(-2pt)\n",
+    "#block(breakable: false)[#set text(size: 8pt);#text(weight: 900, fill: rgb(\"#00617F\"))[Questions about these numbers?]  #h(4pt) ",
+    "#strong[", typ_esc(contact$name), "], ", typ_esc(contact$title), ", ", typ_esc(contact$org), "  ·  ",
+    typ_esc(contact$email), "]\n"
+  ))
+}
+```

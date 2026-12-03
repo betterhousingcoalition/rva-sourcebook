@@ -151,6 +151,15 @@ Why: the question is whether renters can move to ownership, so home values and r
 - [ ] Talking points: review wording with BHC, decide whether to add an "ask" and a navbar link, and check the HTML in a browser.
 - [ ] **User: full `quarto render`** — the navbar changed on every page, and `docs/` for the other pages is stale.
 
+## Richmond city senior renters (2026-12-03, at the user's request)
+
+- [x] `r/richmond_senior_burden.R` -> `data/richmond_senior_burden.rds` + `data-out/richmond_hh_age.csv`, `richmond_burden_age.csv`: B25007/B25072/B25093 for Richmond city, 2014/2019/2024, with burden-share MOEs. Validated against B25003 and B25070.
+- [ ] Not yet on any page. Candidate homes: a senior panel in `market.qmd` (city vs. Chesterfield vs. core) or the BHC senior section of `summary.qmd`.
+- [ ] Optional: generalize to all `bhc` localities (Henrico has no age-by-burden pull yet) and fold `chesterfield_context.R`'s burden_age into it.
+- [ ] Optional: city-level senior renters by AMI band from PUMS (`puma_locality`), for a count of low-income senior renters in the city.
+- [ ] tidycensus now warns that `cache_table` (and `load_variables(cache=)`) are deprecated and ignored. Drop them from scripts and update the CLAUDE.md tidycensus idiom.
+- [ ] CLAUDE.md says `data/` is gitignored, but `data/*.rds` is tracked. Pick one and fix the doc or `.gitignore`.
+
 ## Future — not in scope right now
 
 - [ ] PUMS gap analysis, CHAS, MLS/CoStar, vulnerable-populations data. The PUMA geography groundwork (`puma_core3`/`puma_region`/`puma_locality`) already exists in `_common.R` if this ever gets picked up — see METHODOLOGY.md.

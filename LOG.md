@@ -6,7 +6,23 @@ Append-only. Newest entry first.
 
 ---
 
-## 2026-11-30 (latest) — Chesterfield talking-points sheet (plain-language, one page)
+## 2026-12-03 (latest) — Richmond city senior renter cost burden
+
+**What changed:** New `r/richmond_senior_burden.R` (B25007 householder age by tenure; B25072/B25093 cost burden by age of householder), Richmond city, ACS 2014/2019/2024. Writes `data/richmond_senior_burden.rds` and `data-out/richmond_hh_age.csv` and `richmond_burden_age.csv`. Not yet used on a page.
+
+**Benchmarks (same vintage, all pass):** B25007 tenure totals = B25003 every year (2024: 45,407 owners, 58,914 renters); B25072 total = B25070 renter total every year.
+
+**Results (2020-2024):** 7,666 renter households with a householder 65+ (13% of renters; 4,818 aged 65-74, 2,848 aged 75+). 65.8% (±3.3 pts) of senior renters with burden computed are cost-burdened (4,791 of 7,281), against 50.0% (±2.0) of renters under 65. Senior owners: 32.4% (±2.8) vs. 23.1% under 65. Chesterfield's equivalent is 68%, so the two are statistically indistinguishable.
+
+**Vintage changes (logged, not gated):** senior renter households 6,029 -> 7,448 (+23.5%) -> 7,666 (+2.9%); senior owner households 10,364 -> 12,085 (+16.6%) -> 14,969 (+23.9%). The senior renter burden share is flat (64.9% -> 62.1% -> 65.8%, within the MOEs), while the under-65 renter share fell 54.8% -> 50.0%.
+
+**Data notes:** B25072/B25093 top out at "35 percent or more", so severe (50%+) burden by age is not available from ACS tables. CHAS or PUMS would be needed. tidycensus now warns that `cache_table`/`cache` are deprecated.
+
+**Left open:** page placement; Henrico/core-three version; PUMS AMI-band counts for city seniors.
+
+---
+
+## 2026-11-30 — Chesterfield talking-points sheet (plain-language, one page)
 
 **What changed:** New `chesterfield-talking-points.qmd` (HTML + one-page Typst PDF), a simplified companion to the fact sheet for people new to affordable housing, to help them build their own remarks to the Board of Supervisors. No charts: three orange stat tiles, then four takeaway H2s with 2-3 plain-language bullets each (pay vs. rent, cost burden, income/AMI, seniors and small households), a "Your story" prompt box (four questions for building remarks), a "where these numbers come from" box, and a contact line. An eviction section and tile were drafted, then removed at the user's request as not relevant here. All numbers are computed inline from existing `.rds` files (no new data script); `stopifnot()` guards the claims. Reuses BHC styling and the `h2()`/tile helpers from the one-pager (copied, not shared).
 

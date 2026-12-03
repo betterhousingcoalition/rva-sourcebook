@@ -102,9 +102,9 @@ raw_typst <- \(x) cat("```{=typst}\n", x, "\n```\n", sep = "")
 
 tile_values <- c(num(round(renter_n, -2)), usd0(ctx$median_rent), "1 in 3")
 tile_labels <- c(
-  "renter households spend 30%+ of income on housing",
-  "median monthly rent, more than any starting public-service pay affords",
-  "households earn 80% of area median income or less"
+  "renter households spend 30% or more of their income on housing",
+  "typical monthly rent, more than any starting public-service paycheck can cover",
+  paste0("households earn ", usd0(ctx$ami80_4p), " a year or less (for a family of four)")
 )
 
 h2 <- function(title) {
@@ -142,7 +142,10 @@ h2{margin-top:2rem}
   cat('<div class="bhc-tiles">', tiles, '</div>\n', sep = "")
 } else {
   tiles <- paste0(
-    "block(width: 100%, height: 52pt, fill: rgb(\"#E86C1F\"), inset: (x: 7pt, y: 6pt))[#set block(spacing: 0pt);",
+    # No fixed height: a label that wraps past the box gets dropped by Typst. The grid's
+    # fill/inset below keeps the three tiles equal height however long the labels run.
+    # par spacing scales with the 24pt number (about 29pt), so zero it here too.
+    "[#set block(spacing: 0pt);#set par(spacing: 0pt);",
     "#text(size: 24pt, weight: 900, fill: white, top-edge: \"cap-height\", bottom-edge: \"baseline\")[", typ_esc(tile_values), "]",
     "#v(5pt)#text(size: 7.5pt, weight: 700, fill: white)[", typ_esc(tile_labels), "]]",
     collapse = ",\n  "
@@ -164,7 +167,7 @@ h2{margin-top:2rem}
 #v(1pt)
 #text(size: 9pt)[#strong[How to use this sheet:] pick the two or three facts that matter most to you, add your own story, and say it in your own words. Each bullet is a fact you can quote.]
 #v(3pt)
-#grid(columns: (1fr, 1fr, 1fr), column-gutter: 7pt,
+#grid(columns: (1fr, 1fr, 1fr), column-gutter: 7pt, fill: rgb(\"#E86C1F\"), inset: (x: 7pt, y: 6pt),
   ", tiles, "
 )
 "))
@@ -177,9 +180,9 @@ h2{margin-top:2rem}
 h2("People who serve Chesterfield cannot afford to rent here")
 ```
 
-- The median rent in Chesterfield is `{r} usd0(ctx$median_rent)` a month. A household needs about `{r} usd0(ctx$income_for_rent)` a year to afford that without spending more than 30% of its income on rent.
-- A starting police officer or firefighter earns `{r} usd0(police$annual_pay)`. A starting teacher earns `{r} usd0(teacher$annual_pay)`. A school bus driver earns `{r} usd0(bus$annual_pay)`. All of them fall short of that rent.
-- The median home is worth `{r} usd0(ctx$median_value)`. A single starting salary buys a home of roughly `{r} usd0(round(police$max_price, -3))` at most, about half the median.
+- The typical rent in Chesterfield is `{r} usd0(ctx$median_rent)` a month. A household needs to earn about `{r} usd0(ctx$income_for_rent)` a year to afford that without spending more than 30% of its income on rent.
+- A starting police officer or firefighter earns `{r} usd0(police$annual_pay)`. A starting teacher earns `{r} usd0(teacher$annual_pay)`. A school bus driver earns `{r} usd0(bus$annual_pay)`. All of them fall short of what that rent requires.
+- The typical home is worth `{r} usd0(ctx$median_value)`. A single starting salary buys a home of roughly `{r} usd0(round(police$max_price, -3))` at most, about half the price of a typical home.
 
 ```{r}
 #| output: asis
@@ -187,7 +190,7 @@ h2("People who serve Chesterfield cannot afford to rent here")
 h2("Many Chesterfield families pay more for housing than they can afford")
 ```
 
-- Housing is called "affordable" when it takes 30% or less of a household's income. About `{r} pct(renter_b)` of Chesterfield renters and `{r} pct(owner_b)` of owners spend more than that.
+- Housing is called "affordable" when it takes 30% or less of a household's income. About `{r} pct(renter_b)` of Chesterfield renters and `{r} pct(owner_b)` of homeowners spend 30% or more.
 - `{r} num(round(renter_severe, -2))` renter households spend **more than half** of their income on housing. That leaves little for food, child care, transportation and emergencies.
 - Chesterfield added `{r} num(rn(2024) - rn(2014))` renter households between 2014 and 2024, from `{r} num(rn(2014))` to `{r} num(rn(2024))`.
 
@@ -197,8 +200,8 @@ h2("Many Chesterfield families pay more for housing than they can afford")
 h2("A large share of households earn modest incomes")
 ```
 
-- About one in three Chesterfield households (`{r} pct(le80)`) earns 80% of the area median income or less. Among renters it is `{r} pct(le80_renter)`, or more than half.
-- "Area median income" (AMI) is the middle household income for the Richmond region, set each year by the federal government. For one person in 2026, 80% of AMI is `{r} usd0(ctx$ami80_1p)`.
+- About one in three Chesterfield households (`{r} pct(le80)`) earns `{r} usd0(ctx$ami80_4p)` a year or less for a family of four, or `{r} usd0(ctx$ami80_1p)` or less for a single person. Among renters it is `{r} pct(le80_renter)`, or more than half.
+- These are the income limits the federal government sets each year for the Richmond area to decide who qualifies for most affordable housing programs.
 
 ```{r}
 #| output: asis
@@ -239,9 +242,11 @@ if (html) {
 #| echo: false
 
 notes <- paste0(
-  "Cost-burdened means 30% or more of income goes to housing. Starting pay is for one earner; hourly pay is annualized at 2,080 hours. ",
+  "Starting pay is for one earner; hourly pay is counted as full-time, year-round work. ",
   "Home price assumes a ", scales::percent(ctx$assumptions$rate, accuracy = 0.01), " 30-year mortgage and 5% down. ",
-  "Teacher and bus driver pay is the FY26 scale. Median rent and home value, cost burden, seniors and household size are 2020-2024 ACS 5-year estimates; income shares are from 2020-2024 ACS microdata."
+  "Teacher and bus driver pay is the FY26 scale. \"Typical\" rent and home value are the middle (median) values. ",
+  "Rent, home value, housing costs, seniors and household size come from the U.S. Census Bureau's American Community Survey, 2020-2024. ",
+  "Income limits are HUD's 2026 limits for the Richmond area (80% of area median income)."
 )
 if (html) {
   cat('::: {.callout-note}\n## Where these numbers come from\n', notes, '\n:::\n\n', sep = "")

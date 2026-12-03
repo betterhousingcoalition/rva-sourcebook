@@ -54,10 +54,9 @@ median_rent <- acs_val("median_rent")
 median_value <- acs_val("median_value")
 
 hud <- read_csv("data/summary_county_5176099999.csv", col_names = FALSE, show_col_types = FALSE)
-ami80_1p <- hud |>
-  filter(str_detect(X1, "Low \\(80%\\)")) |>
-  pull(X2) |>
-  parse_number()
+ami80_row <- hud |> filter(str_detect(X1, "Low \\(80%\\)"))
+ami80_1p <- parse_number(ami80_row$X2) # 1-person limit
+ami80_4p <- parse_number(ami80_row$X5) # 4-person limit, quoted in the talking points
 
 ## 5. Derive and write ----
 a <- assumptions
@@ -75,6 +74,7 @@ ctx <- list(
   median_rent = median_rent,
   median_value = median_value,
   ami80_1p = ami80_1p,
+  ami80_4p = ami80_4p,
   income_for_rent = median_rent * 12 / rent_share, # income needed to afford the median rent
   income_for_home = median_value * f * 12 / rent_share, # income needed to afford the median home
   assumptions = assumptions
@@ -88,6 +88,7 @@ stopifnot(
   "median rent should be 1629 (ACS 2020-2024)" = median_rent == 1629,
   "median value should be 366000 (ACS 2020-2024)" = median_value == 366000,
   "HUD 80% AMI one-person limit should be 63600" = ami80_1p == 63600,
+  "HUD 80% AMI four-person limit should be 90800" = ami80_4p == 90800,
   "assumption sources missing" = all(nzchar(c(a$rate_source, a$tax_source))) && !is.na(a$rate_date),
   "max_rent for 60147 should be 1503.675" = abs(
     afford$max_rent[afford$role == "Police officer"] - 1503.675

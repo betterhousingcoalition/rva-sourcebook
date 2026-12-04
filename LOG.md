@@ -6,7 +6,24 @@ Append-only. Newest entry first.
 
 ---
 
-## 2026-12-03 (latest) — Richmond city senior renter cost burden
+## 2026-12-04 (latest) — Richmond city senior population and lower-income seniors
+
+**What changed:** New `r/richmond_seniors.R` (B01001 detailed 65+ ages, B17024 income-to-poverty ratio for ages 65-74 and 75+, B17017 senior-headed households by poverty, B19049 median income by householder age with a CPI-U real column). Richmond city, ACS 2014/2019/2024 (non-overlapping windows). Not yet used on a page. Uses the poverty ratio rather than B19037 income bands because poverty thresholds are inflation-indexed. Dropped the deprecated `cache`/`cache_table` arguments in this script.
+
+**Benchmarks (same vintage, all pass):** B01001 65+ = acs_demographics (23,757 / 29,085 / 32,244); B17017 total = B25003 households; B17017 householders 65+ = B25007 (16,393 / 19,533 / 22,635); B17024 65+ is below B01001 (it excludes people in institutions).
+
+**Results (logged changes, not gated):**
+- 65+ residents +36% over the decade. 65-74 +63% (12,668 -> 20,597); 75-84 +16%; 85+ -16% (3,804 -> 3,177, with -22% in the latest period, CV 7).
+- Below poverty, 65+: 3,476 -> 3,758 -> 4,886 (+30% in the latest period, significant at 90%; diff 1,128 vs MOE 740). The share is flat over the decade (15.1% -> 13.2% -> 15.4%). The increase is all in ages 65-74 (1,846 -> 3,256); 75+ is 1,630 in both 2014 and 2024.
+- Below 200% of poverty, 65+: 8,888 -> 10,484 -> 10,999 (+24%), but the share fell from 38.5% to 34.7% because the 100-199% band shrank (6,726 -> 6,113, not significant).
+- Senior-headed households below poverty: 3,019 -> 3,004 -> 3,932 (+31% in the latest period, significant), 17.4% of senior households.
+- Median income of householders 65+ in 2024 dollars: $44.6k -> $46.3k -> $49.2k (+10%), vs. +18% for all households. The senior median fell from 81% to 76% of the all-household median.
+
+**Left open:** page placement; low-income senior renters over time needs 2015-19 PUMS.
+
+---
+
+## 2026-12-03 — Richmond city senior renter cost burden
 
 **What changed:** New `r/richmond_senior_burden.R` (B25007 householder age by tenure; B25072/B25093 cost burden by age of householder), Richmond city, ACS 2014/2019/2024. Writes `data/richmond_senior_burden.rds` and `data-out/richmond_hh_age.csv` and `richmond_burden_age.csv`. Not yet used on a page.
 

@@ -154,6 +154,8 @@ Why: the question is whether renters can move to ownership, so home values and r
 ## Richmond city senior renters (2026-12-03, at the user's request)
 
 - [x] `r/richmond_senior_burden.R` -> `data/richmond_senior_burden.rds` + `data-out/richmond_hh_age.csv`, `richmond_burden_age.csv`: B25007/B25072/B25093 for Richmond city, 2014/2019/2024, with burden-share MOEs. Validated against B25003 and B25070.
+- [x] 2026-12-04: `r/richmond_seniors.R` -> `data/richmond_seniors.rds` + 4 `data-out/richmond_seniors_*.csv`: 65+ by detailed age (B01001), by poverty ratio (B17024), senior-headed households by poverty (B17017), median income by householder age (B19049, CPI-adjusted). Validated against acs_demographics, B25003 and B25007.
+- [ ] Optional: low-income senior *renters* over time needs PUMS for a second vintage (2015-2019), since no ACS table crosses age x tenure x income. That's a long pull, so the user would run it.
 - [ ] Not yet on any page. Candidate homes: a senior panel in `market.qmd` (city vs. Chesterfield vs. core) or the BHC senior section of `summary.qmd`.
 - [ ] Optional: generalize to all `bhc` localities (Henrico has no age-by-burden pull yet) and fold `chesterfield_context.R`'s burden_age into it.
 - [ ] Optional: city-level senior renters by AMI band from PUMS (`puma_locality`), for a count of low-income senior renters in the city.
